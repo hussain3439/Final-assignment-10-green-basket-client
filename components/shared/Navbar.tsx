@@ -2,7 +2,14 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { LayoutDashboard, LogOut, MenuIcon, User } from "lucide-react"
+import {
+  CircleUser,
+  LayoutDashboard,
+  LogOut,
+  MenuIcon,
+  ShoppingCart,
+  User,
+} from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -32,12 +39,48 @@ import {
 } from "../ui/dropdown-menu"
 
 const navLinkBase =
-  "rounded-full px-4 py-2 text-sm font-medium text-gray-600 outline-none transition-all duration-200 hover:bg-primary/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40"
+  "rounded-full px-4 py-2 text-sm font-medium text-gray-600 outline-none transition-all duration-200 hover:bg-green-50 hover:text-green-700 focus-visible:ring-2 focus-visible:ring-green-500/40"
 
 function isActivePath(pathname: string, href: string) {
   return href === "/"
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`)
+}
+
+// Logo + Brand name (dark = true হলে সাদা লেখা, dark background এর জন্য)
+function BrandLogo({ dark = false }: { dark?: boolean }) {
+  return (
+    <Link
+      href="/"
+      aria-label="Green Basket home"
+      className="group flex shrink-0 items-center gap-2.5"
+    >
+      <Image
+        src="/logo-icon.png"
+        alt="Green Basket"
+        width={40}
+        height={40}
+        priority
+        className="size-9 rounded-xl shadow-lg shadow-green-900/30 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6 sm:size-10"
+      />
+
+      <div className="flex flex-col leading-none">
+        <span className="text-lg font-extrabold tracking-tight sm:text-xl">
+          <span className={dark ? "text-white" : "text-neutral-900"}>
+            Green
+          </span>{" "}
+          <span className="bg-gradient-to-r from-green-600 to-emerald-400 bg-clip-text text-transparent">
+            Basket
+          </span>
+        </span>
+
+        {/* ছোট tagline (মোবাইলে লুকানো) */}
+        <span className="mt-1 hidden text-[9px] font-medium tracking-[0.3em] text-neutral-500 uppercase sm:block">
+          Fresh & Organic
+        </span>
+      </div>
+    </Link>
+  )
 }
 
 export function Navbar() {
@@ -46,14 +89,18 @@ export function Navbar() {
 
   const { data: session, isPending } = useSession()
   const user = session?.user
-  // console.log(user?.name)
+
+  // Cart এর product সংখ্যা (এখন static, পরে dynamic করবেন)
+  const cartCount = 3
+
+  // Dashboard এর link: user এর role অনুযায়ী (customer / manager)
+  const dashboardHref = `/dashboard/${user?.role ?? "customer"}`
 
   const navLinks = [
-    { label: "All Equipment", href: "/all-equipments" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
-    { label: "How it works", href: "/works" },
-    // ...(user ? [{ label: "Dashboard", href: `/dashboard/${user.role}` }] : []),
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/shop" },
+    // লগইন করা থাকলেই Dashboard দেখাবে
+    ...(user ? [{ label: "Dashboard", href: dashboardHref }] : []),
   ]
 
   const handleSignOut = async () => {
@@ -71,16 +118,9 @@ export function Navbar() {
       data-slot="navbar"
       className="sticky top-0 z-50 w-full border-b border-gray-200/70 bg-white/80 shadow-sm backdrop-blur-xl backdrop-saturate-150"
     >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="Equipment Rental home" className="shrink-0">
-          <Image
-            src="/logo.png"
-            alt="Renthobe"
-            width={120}
-            height={32}
-            className="h-8 w-auto"
-          />
-        </Link>
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-3">
+        {/* Logo + Brand */}
+        <BrandLogo />
 
         {/* Desktop */}
         <div className="flex items-center justify-end gap-2">
@@ -94,7 +134,8 @@ export function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     navLinkBase,
-                    active && "bg-primary text-primary-foreground"
+                    active &&
+                      "bg-green-600 text-white hover:bg-green-600 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -103,9 +144,25 @@ export function Navbar() {
             })}
             <Separator
               orientation="vertical"
-              className="mx-2 h-5 bg-white/20"
+              className="mx-2 h-5 bg-gray-200"
             />
           </nav>
+
+          {/* Cart Icon (static count) */}
+          <Link
+            href="/cart"
+            aria-label={`Shopping cart, ${cartCount} items`}
+            className="relative rounded-full p-2.5 text-gray-600 transition-colors hover:bg-green-50 hover:text-green-700"
+          >
+            <ShoppingCart className="size-5" />
+
+            {cartCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full bg-green-600 text-[10px] font-bold text-white ring-2 ring-white">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
           {isPending ? (
             // Loading State
             <div className="flex items-center gap-3">
@@ -114,37 +171,42 @@ export function Navbar() {
             </div>
           ) : user ? (
             <DropdownMenu>
+              {/* Trigger: avatar না, lucide icon */}
               <DropdownMenuTrigger
                 render={
                   <button
                     type="button"
                     aria-label="Open user menu"
-                    className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-secondary/80"
+                    className="rounded-full p-2 text-gray-600 outline-none transition-colors hover:bg-green-50 hover:text-green-700 focus-visible:ring-2 focus-visible:ring-green-500/40"
                   />
                 }
               >
-                <Avatar className="size-10 cursor-pointer ring-2 ring-secondary/70 ring-offset-2 ring-offset-[#0e0e0e] transition-shadow hover:ring-secondary">
-                  <AvatarImage
-                    src={user?.image || ""}
-                    alt={user?.name || "User"}
-                  />
-
-                  <AvatarFallback className="bg-secondary/20 font-semibold text-secondary-foreground">
-                    {user?.name?.charAt(0).toUpperCase() || "U"}
-                  </AvatarFallback>
-                </Avatar>
+                <CircleUser className="size-7" />
               </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="end" sideOffset={8} className="w-60">
-                {/* username or email */}
+              <DropdownMenuContent align="end" sideOffset={8} className="w-64">
+                {/* Avatar + username + email (dropdown এর ভেতরে) */}
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel className="font-normal">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {user.name || "Unknown User"}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
+                  <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+                    <Avatar className="size-10 ring-2 ring-green-500/70">
+                      <AvatarImage
+                        src={user?.image || ""}
+                        alt={user?.name || "User"}
+                      />
+
+                      <AvatarFallback className="bg-green-100 font-semibold text-green-800">
+                        {user?.name?.charAt(0).toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {user.name || "Unknown User"}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
 
@@ -155,9 +217,7 @@ export function Navbar() {
                   My Profile
                 </DropdownMenuItem>
 
-                <DropdownMenuItem
-                //   render={<Link href={`/dashboard/${user.role}`} />}
-                >
+                <DropdownMenuItem render={<Link href={dashboardHref} />}>
                   <LayoutDashboard className="size-4" />
                   Dashboard
                 </DropdownMenuItem>
@@ -166,7 +226,7 @@ export function Navbar() {
 
                 <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
                   <LogOut className="size-4" />
-                  Sign Out
+                  Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -174,15 +234,15 @@ export function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 href="/signin"
-                className={cn(navLinkBase, "font-medium text-secondary")}
+                className={cn(navLinkBase, "text-green-700")}
               >
-                Sign In
+                Login
               </Link>
               <Link
                 href="/signup"
-                className="hidden items-center justify-center rounded-md bg-secondary px-5 py-2.5 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/90 md:inline-flex"
+                className="hidden items-center justify-center rounded-full bg-green-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-green-500 md:inline-flex"
               >
-                Sign Up
+                Register
               </Link>
             </div>
           )}
@@ -195,7 +255,7 @@ export function Navbar() {
                   variant="outline"
                   size="icon-lg"
                   aria-label="Open menu"
-                  className="group relative -me-2 h-11 w-11 rounded-xl border border-[#6653F3]/20 bg-white/80 text-[#6653F3] shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F70063]/30 hover:bg-[#F70063]/10 hover:text-[#F70063] hover:shadow-md hover:shadow-[#F70063]/10 focus-visible:ring-2 focus-visible:ring-[#6653F3]/40 active:scale-95 md:hidden"
+                  className="group relative h-11 w-11 rounded-xl border border-green-600/20 bg-white/80 text-green-700 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:bg-green-50 hover:text-green-800 hover:shadow-md focus-visible:ring-2 focus-visible:ring-green-500/40 active:scale-95 md:hidden"
                 />
               }
             >
@@ -208,20 +268,9 @@ export function Navbar() {
             >
               <SheetHeader className="border-b border-white/10">
                 <SheetTitle className="sr-only">Main menu</SheetTitle>
-                <Link
-                  href="/"
-                  aria-label="Equipment Rental home"
-                  className="shrink-0"
-                >
-                  <Image
-                    src="/logo.png"
-                    alt="Renthobe"
-                    width={120}
-                    height={32}
-                    className="h-8 w-auto"
-                  />
-                </Link>
+                <BrandLogo dark />
               </SheetHeader>
+
               {/* mobile menu____________________________________________ */}
               <nav aria-label="Main" className="flex flex-col gap-1 p-3">
                 {navLinks.map((link) => (
@@ -239,6 +288,7 @@ export function Navbar() {
                   </SheetClose>
                 ))}
               </nav>
+
               <SheetFooter className="gap-2 border-t border-white/10 p-3">
                 {isPending ? null : user ? (
                   <>
@@ -255,7 +305,7 @@ export function Navbar() {
                       My Profile
                     </SheetClose>
 
-                    {/* Sign Out button */}
+                    {/* Logout button */}
                     <SheetClose
                       onClick={handleSignOut}
                       render={
@@ -267,12 +317,12 @@ export function Navbar() {
                       }
                     >
                       <LogOut className="size-4" />
-                      Sign Out
+                      Logout
                     </SheetClose>
                   </>
                 ) : (
                   <>
-                    {/* user not login then show Sign In / Sign Up */}
+                    {/* user not login then show Login / Register */}
                     <SheetClose
                       nativeButton={false}
                       render={
@@ -282,7 +332,7 @@ export function Navbar() {
                         />
                       }
                     >
-                      Sign In
+                      Login
                     </SheetClose>
 
                     <SheetClose
@@ -290,11 +340,11 @@ export function Navbar() {
                       render={
                         <Link
                           href="/signup"
-                          className="flex h-11 w-full items-center justify-center rounded-lg bg-gradient-to-r from-secondary to-primary text-sm font-semibold text-white shadow-lg shadow-secondary/25 transition hover:brightness-110"
+                          className="flex h-11 w-full items-center justify-center rounded-lg bg-gradient-to-r from-green-600 to-emerald-500 text-sm font-semibold text-white shadow-lg shadow-green-900/30 transition hover:brightness-110"
                         />
                       }
                     >
-                      Sign Up
+                      Register
                     </SheetClose>
                   </>
                 )}
