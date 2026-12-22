@@ -1,4 +1,4 @@
-export type FeaturedProduct = {
+export type IProduct = {
   _id?: string
   storeManagerId: string
   storeName: string
@@ -12,4 +12,15 @@ export type FeaturedProduct = {
   stockQuantity: number
   createdAt: Date
   updatedAt: Date
+}
+export interface ProductPagination {
+  currentPage: number
+  limit: number
+  totalProducts: number
+  totalPages: number
+}
+
+export interface GetAllProductsResponse {
+  products: IProduct[]
+  pagination: ProductPagination
 }

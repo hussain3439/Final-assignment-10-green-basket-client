@@ -13,8 +13,8 @@ export default function Page() {
 
       <Banner />
       <FeaturedProducts />
-      <SpecialOffers />
       <WhyChooseUs/>
+      <SpecialOffers />
       <ShopByCategory/>
       <Faq/>
     </div>
