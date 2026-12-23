@@ -181,7 +181,7 @@ export default function SpecialOffers() {
 
                       {/* Shop Now */}
                       <Link
-                        href={`/products/${product._id}`}
+                        href={`/shop/${product._id}`}
                         className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#350275] px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#4b1595] active:scale-95"
                       >
                         Shop Now <ArrowRight size={13} />

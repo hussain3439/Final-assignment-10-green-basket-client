@@ -133,7 +133,7 @@ const menuItemsByRole = {
     },
     {
       name: "Add Product",
-      url: "/dashboard/manager/products/add",
+      url: "/dashboard/manager/add",
       icon: PlusCircle,
     },
     {

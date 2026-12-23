@@ -63,6 +63,8 @@ export default async function ProductDetailPage({
                 <Image
                   src={product.productImage}
                   alt={product.productName}
+                  width={500}
+                  height={500}
                   className="h-full w-full object-cover"
                   sizes="(max-width: 768px) 100vw, 500px"
                 />
