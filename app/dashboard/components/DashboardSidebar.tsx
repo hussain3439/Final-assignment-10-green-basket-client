@@ -82,7 +82,7 @@ const menuItemsByRole = {
     },
     {
       name: "Profile",
-      url: "/dashboard/admin/profile",
+      url: "/dashboard/profile",
       icon: User,
     },
   ],
@@ -105,7 +105,7 @@ const menuItemsByRole = {
     },
     {
       name: "My Profile",
-      url: "/dashboard/customer/profile",
+      url: "/dashboard/profile",
       icon: UserRound,
     },
     {
@@ -158,7 +158,7 @@ const menuItemsByRole = {
     },
     {
       name: "Profile",
-      url: "/dashboard/manager/profile",
+      url: "/dashboard/profile",
       icon: User,
     },
   ],

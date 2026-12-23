@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { getFeaturedProducts } from "@/lib/actions/product"
 import ProductCard from "./ProductCard"
-import type { FeaturedProduct } from "@/types/type"
+import { IProduct } from "@/types/type"
 
 const container = {
   hidden: {},
@@ -18,7 +18,7 @@ const item = {
 }
 
 export default function FeaturedProducts() {
-  const [products, setProducts] = useState<FeaturedProduct[]>([])
+  const [products, setProducts] = useState<IProduct[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

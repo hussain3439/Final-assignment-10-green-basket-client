@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import {
   CircleUser,
@@ -27,6 +28,7 @@ import { cn } from "cn"
 import Image from "next/image"
 
 import { signOut, useSession } from "@/lib/auth-client"
+import { getCartCountAction } from "@/lib/actions/cart"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -90,8 +92,28 @@ export function Navbar() {
   const { data: session, isPending } = useSession()
   const user = session?.user
 
-  // Cart এর product সংখ্যা (এখন static, পরে dynamic করবেন)
-  const cartCount = 3
+  // Cart এর product সংখ্যা (dynamic)
+  const [cartCount, setCartCount] = useState<number>(0)
+
+  // Fetch cart count when session loads
+ useEffect(() => {
+  const fetchCartCount = async () => {
+    if (user) {
+      const count = await getCartCountAction()
+      setCartCount(count)
+    } else {
+      setCartCount(0)
+    }
+  }
+
+  fetchCartCount()
+
+  window.addEventListener("cart-updated", fetchCartCount)
+
+  return () => {
+    window.removeEventListener("cart-updated", fetchCartCount)
+  }
+}, [user])
 
   // Dashboard এর link: user এর role অনুযায়ী (customer / manager)
   const dashboardHref = `/dashboard/${user?.role ?? "customer"}`
@@ -150,7 +172,7 @@ export function Navbar() {
 
           {/* Cart Icon (static count) */}
           <Link
-            href="/cart"
+            href="/dashboard/customer/cart"
             aria-label={`Shopping cart, ${cartCount} items`}
             className="relative rounded-full p-2.5 text-gray-600 transition-colors hover:bg-green-50 hover:text-green-700"
           >

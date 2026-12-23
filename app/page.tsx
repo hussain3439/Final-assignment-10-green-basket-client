@@ -5,6 +5,7 @@ import FeaturedProducts from "@/components/home/FeaturedProducts"
 import SpecialOffers from "@/components/home/SpecialOffers"
 import Banner from "@/components/shared/Banner"
 import { Navbar } from "@/components/shared/Navbar"
+import Footer from "@/components/shared/Footer"
 
 export default function Page() {
   return (
@@ -13,10 +14,11 @@ export default function Page() {
 
       <Banner />
       <FeaturedProducts />
-      <WhyChooseUs/>
+      <WhyChooseUs />
       <SpecialOffers />
-      <ShopByCategory/>
-      <Faq/>
+      <ShopByCategory />
+      <Faq />
+      <Footer />
     </div>
   )
 }

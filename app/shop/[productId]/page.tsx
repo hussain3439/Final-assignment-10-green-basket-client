@@ -3,20 +3,24 @@ import { notFound } from "next/navigation"
 import Image from "next/image"
 import { getSession } from "@/lib/core/server"
 import { getSingleProduct } from "@/lib/actions/product"
-import { IProduct } from "@/types/type"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+
 import Link from "next/link"
 import AddToCartButton from "@/components/cart/AddToCartButton"
 
-export default async function ProductDetailPage({params}: {params: Promise<{ productId: string }>}) {
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ productId: string }>
+}) {
   const { productId } = await params
 
   // Auth gate: redirect to login if not authenticated
   const session = await getSession()
   if (!session || !session.session) {
-    redirect(`/auth/signin?redirectTo=/product/${productId}`)
+    redirect(`/auth/signin?redirectTo=/shop/${productId}`)
   }
 
   // Fetch product data
@@ -59,10 +63,8 @@ export default async function ProductDetailPage({params}: {params: Promise<{ pro
                 <Image
                   src={product.productImage}
                   alt={product.productName}
-                  width={500}
-                  height={500}
                   className="h-full w-full object-cover"
-               
+                  sizes="(max-width: 768px) 100vw, 500px"
                 />
               </div>
             </CardContent>
@@ -146,7 +148,7 @@ export default async function ProductDetailPage({params}: {params: Promise<{ pro
                   Out of Stock
                 </Button>
               ) : (
-                <AddToCartButton productId={product._id!} />
+                <AddToCartButton productId={product._id!.toString()} />
               )}
             </CardContent>
           </Card>

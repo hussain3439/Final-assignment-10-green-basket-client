@@ -27,6 +27,7 @@ export default function AddToCartButton({
 
         if (result.success) {
           toast.success(result.message)
+            window.dispatchEvent(new Event("cart-updated"))
         } else {
           toast.error(result.message)
         }
