@@ -43,6 +43,20 @@ export async function getFeaturedProducts(): Promise<IProduct[]> {
   }
 }
 
+// single product by id
+export async function getSingleProduct(id: string): Promise<IProduct | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/v1/products/${id}`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.data || null;
+  } catch {
+    return null;
+  }
+}
+
 // discount price api
 export async function getDiscountedProducts(): Promise<IProduct[]> {
   try {

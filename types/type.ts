@@ -1,5 +1,5 @@
 export type IProduct = {
-  _id?: string
+  _id: string
   storeManagerId: string
   storeName: string
   productName: string
