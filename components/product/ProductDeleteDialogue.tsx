@@ -1,91 +1,54 @@
 "use client"
 
-import { useState } from "react"
-import { Trash2 } from "lucide-react"
-import { deleteProductAction } from "@/lib/actions/product"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { deleteProductAction } from "@/lib/actions/product"
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
-interface ProductDeleteDialogueProps {
+interface Props {
   productId: string
   open: boolean
-  onClose: () => void
-  onDelete: () => void
+  setOpen: (open: boolean) => void
 }
 
-export default function ProductDeleteDialogue({
-  productId,
-  open,
-  onClose,
-  onDelete,
-}: ProductDeleteDialogueProps) {
-  const [submitting, setSubmitting] = useState(false)
+export default function DeleteProduct({ productId, open, setOpen }: Props) {
+  const router = useRouter()
 
-  const handleConfirm = async () => {
-    setSubmitting(true)
-    try {
-      const result = await deleteProductAction(productId)
+  const handleDelete = async () => {
+    const result = await deleteProductAction(productId)
 
-      if (result.success) {
-        toast.success(result.message)
-        onDelete()
-      } else {
-        toast.error(result.message)
-      }
-    } catch {
-      toast.error("Failed to delete product")
-    } finally {
-      setSubmitting(false)
-      onClose()
+    if (result.success) {
+      toast.success(result.message)
+      setOpen(false)
+      router.refresh()
+    } else {
+      toast.error(result.message)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete Product</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete this product? This action cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={submitting}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleConfirm}
-            disabled={submitting}
-          >
-            {submitting ? (
-              <>
-                <Trash2 className="mr-2 size-4 animate-spin" />
-                Deleting...
-              </>
-            ) : (
-              <>
-                <Trash2 className="mr-2 size-4" />
-                Delete
-              </>
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This product will be deleted permanently.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

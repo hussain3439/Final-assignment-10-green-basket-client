@@ -123,11 +123,6 @@ const menuItemsByRole = {
     },
     {
       name: "My Store",
-      url: "/dashboard/manager/store",
-      icon: Store,
-    },
-    {
-      name: "All Products",
       url: "/dashboard/manager/products",
       icon: Package,
     },

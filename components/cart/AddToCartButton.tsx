@@ -4,16 +4,18 @@ import { useState, useTransition } from "react"
 import { ShoppingCart, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { addToCartAction } from "@/lib/actions/cart"
-
+import { cn } from "@/lib/utils"
 
 interface AddToCartButtonProps {
   productId: string
   disabled?: boolean
+  className?: string // extra style from the parent
 }
 
 export default function AddToCartButton({
   productId,
   disabled = false,
+  className,
 }: AddToCartButtonProps) {
   const [isPending, startTransition] = useTransition()
   const [loading, setLoading] = useState(false)
@@ -27,7 +29,7 @@ export default function AddToCartButton({
 
         if (result.success) {
           toast.success(result.message)
-            window.dispatchEvent(new Event("cart-updated"))
+          window.dispatchEvent(new Event("cart-updated"))
         } else {
           toast.error(result.message)
         }
@@ -44,7 +46,10 @@ export default function AddToCartButton({
       type="button"
       onClick={handleAddToCart}
       disabled={disabled || loading || isPending}
-      className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#350275] px-3 py-2 text-xs font-semibold text-[#350275] transition-colors hover:bg-[#350275] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+      className={cn(
+        "flex w-full items-center justify-center gap-2 rounded-lg border border-[#350275] px-3 py-2 text-xs font-semibold text-[#350275] transition-colors hover:bg-[#350275] hover:text-white disabled:cursor-not-allowed disabled:opacity-50",
+        className
+      )}
     >
       {loading || isPending ? (
         <Loader2 size={15} className="animate-spin" />

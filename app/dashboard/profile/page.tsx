@@ -153,18 +153,7 @@ export default function ProfilePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-muted/30">
-      {/* Top bar */}
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex max-w-5xl items-center px-4 py-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            Back to Home
-          </Link>
-        </div>
-      </header>
+     
 
       <main className="flex-1">
         <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10 lg:px-8">

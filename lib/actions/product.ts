@@ -135,67 +135,44 @@ export async function getMyProductsAction(): Promise<{ products: IProduct[]; err
 }
 
 // update an existing product (manager only)
-export async function updateProductAction(
-  productId: string,
-  formData: {
-    storeName?: string;
-    productName?: string;
-    description?: string;
-    productImage?: string;
-    category?: string;
-    price?: number;
-    unit?: string;
-    discountedPrice?: number | null;
-    stockQuantity?: number;
-  }
-) {
+export async function updateProductAction(productId: string, formData: object) {
   try {
+    // 1. send the new data to the backend
     const res = await protectMutation(`${API_URL}/api/v1/products/${productId}`, "PATCH", formData)
 
+    // 2. read the backend response
+    const result = await res.json()
+
+    // 3. res.ok is false when something failed (400, 500 etc.)
     if (!res.ok) {
-      const errorData = await res.json()
-      return {
-        success: false,
-        message: errorData.message || "Failed to update product",
-      }
+      return { success: false, message: result.message || "Failed to update product" }
     }
 
-    const result = await res.json()
-    return {
-      success: true,
-      message: result.message || "Product updated successfully",
-      data: result.data,
-    }
+    // 4. everything is fine
+    return { success: true, message: "Product updated successfully", data: result.data }
   } catch {
-    return {
-      success: false,
-      message: "Something went wrong",
-    }
+    // runs if the server is off or the request breaks
+    return { success: false, message: "Something went wrong" }
   }
 }
 
 // delete a product (manager only)
 export async function deleteProductAction(productId: string) {
   try {
+    // 1. ask the backend to delete (no data needed, only the id)
     const res = await protectMutation(`${API_URL}/api/v1/products/${productId}`, "DELETE")
 
+    // 2. read the backend response
+    const result = await res.json()
+
+    // 3. check if it failed
     if (!res.ok) {
-      const errorData = await res.json()
-      return {
-        success: false,
-        message: errorData.message || "Failed to delete product",
-      }
+      return { success: false, message: result.message || "Failed to delete product" }
     }
 
-    const result = await res.json()
-    return {
-      success: true,
-      message: result.message || "Product deleted successfully",
-    }
+    // 4. everything is fine
+    return { success: true, message: "Product deleted successfully" }
   } catch {
-    return {
-      success: false,
-      message: "Something went wrong",
-    }
+    return { success: false, message: "Something went wrong" }
   }
 }

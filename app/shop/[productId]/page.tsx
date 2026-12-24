@@ -1,13 +1,10 @@
-import { redirect } from "next/navigation"
-import { notFound } from "next/navigation"
+import { redirect, notFound } from "next/navigation"
 import Image from "next/image"
+import Link from "next/link"
+import { CircleCheck } from "lucide-react"
+
 import { getSession } from "@/lib/core/server"
 import { getSingleProduct } from "@/lib/actions/product"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-
-import Link from "next/link"
 import AddToCartButton from "@/components/cart/AddToCartButton"
 
 export default async function ProductDetailPage({
@@ -39,121 +36,100 @@ export default async function ProductDetailPage({
       ? product.discountedPrice
       : product.price
   const inStock = product.stockQuantity > 0
+  const discountPercent = (((product.price - sellingPrice) / product.price) * 100).toFixed(0)
 
   return (
-    <div className="min-h-screen bg-green-50 px-4 py-8 sm:px-6 lg:px-8">
-      <nav className="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
-        <Link href="/" className="hover:text-green-600">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href="/shop" className="hover:text-green-600">
-          Shop
-        </Link>
-        <span>/</span>
-        <span className="text-foreground">{product.productName}</span>
-      </nav>
+    <div className="min-h-screen bg-white px-4 py-6 text-gray-900 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+          <Link href="/" className="hover:text-emerald-700">Home</Link>
+          <span>/</span>
+          <Link href="/shop" className="hover:text-emerald-700">Shop</Link>
+          <span>/</span>
+          <span className="text-gray-900">{product.productName}</span>
+        </nav>
 
-      <div className="max-w-5xl mx-auto grid gap-8 lg:grid-cols-12">
-        {/* Product Image */}
-        <div className="lg:col-span-5">
-          <Card className="overflow-hidden">
-            <CardContent className="p-0">
-              <div className="aspect-square bg-muted flex items-center justify-center overflow-hidden">
-                <Image
-                  src={product.productImage}
-                  alt={product.productName}
-                  width={500}
-                  height={500}
-                  className="h-full w-full object-cover"
-                  sizes="(max-width: 768px) 100vw, 500px"
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Product Details */}
-        <div className="lg:col-span-7 space-y-6">
-          <div>
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <Badge variant="outline" className="text-xs">
-                    {product.category}
-                  </Badge>
-                  <Badge variant="outline" className="text-xs">
-                    {product.storeName}
-                  </Badge>
-                </div>
-                <CardTitle className="text-2xl font-bold">
-                  {product.productName}
-                </CardTitle>
-                <CardDescription className="mt-2 text-sm text-muted-foreground">
-                  Unit: {product.unit}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-foreground">{product.description}</p>
-              </CardContent>
-              <CardFooter className="pt-6 border-t">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Store</span>
-                    <span className="font-medium">{product.storeName}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Stock Status</span>
-                    <span className={`font-medium ${inStock ? "text-green-600" : "text-destructive"}`}>
-                      {inStock ? `In Stock (${product.stockQuantity} available)` : "Out of Stock"}
-                    </span>
-                  </div>
-                </div>
-              </CardFooter>
-            </Card>
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* Product image */}
+          <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100">
+            {hasDiscount && (
+              <span className="absolute top-0 left-0 z-10 rounded-br-lg bg-rose-900 px-4 py-1.5 text-xs font-semibold text-white">
+                {discountPercent}% OFF
+              </span>
+            )}
+            <Image
+  src={product.productImage}
+  alt={product.productName}
+  fill
+  sizes="(max-width: 1024px) 100vw, 550px"
+  className="object-cover"
+/>
           </div>
 
-          {/* Pricing */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold">Pricing</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-baseline gap-3">
-                <span className="text-2xl font-bold text-green-600">
-                  ${sellingPrice.toFixed(2)}
-                </span>
-                {hasDiscount && (
-                  <span className="text-sm text-muted-foreground line-through">
-                    ${product.price.toFixed(2)}
-                  </span>
-                )}
-                {hasDiscount && (
-                  <Badge variant="outline" className="text-green-600 border-green-200/50 bg-green-50">
-                    Save {((product.price - sellingPrice) / product.price * 100).toFixed(0)}%
-                  </Badge>
-                )}
-              </div>
-              {!hasDiscount && (
-                <p className="text-sm text-muted-foreground">
-                  No discount available on this product.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          {/* Product details */}
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <p className="text-sm text-gray-500">{product.storeName}</p>
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {product.productName}
+              </h1>
+              <p className="text-xs font-medium text-gray-500">Category: {product.category}</p>
+            </div>
 
-          {/* Add to Cart Action */}
-          <Card>
-            <CardContent className="p-6">
-              {!inStock ? (
-                <Button variant="destructive" disabled className="w-full">
-                  Out of Stock
-                </Button>
-              ) : (
-                <AddToCartButton productId={product._id!.toString()} />
+            <div className="flex items-baseline gap-3">
+              <span className="text-2xl font-bold text-emerald-900">${sellingPrice.toFixed(2)}</span>
+              {hasDiscount && (
+                <span className="text-sm text-gray-400 line-through">${product.price.toFixed(2)}</span>
               )}
-            </CardContent>
-          </Card>
+            </div>
+
+            <p className="text-sm leading-relaxed text-gray-700">{product.description}</p>
+
+            <p className={`text-sm font-medium ${inStock ? "text-emerald-700" : "text-red-600"}`}>
+              {inStock ? `In Stock (${product.stockQuantity} available)` : "Out of Stock"}
+            </p>
+
+            <div className="space-y-2">
+              <p className="text-sm text-gray-500">Unit</p>
+              <span className="inline-block rounded-full bg-emerald-900 px-6 py-1.5 text-sm text-white">
+                {product.unit}
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <AddToCartButton
+                productId={product._id!.toString()}
+                disabled={!inStock}
+                className="rounded-full border-emerald-900 bg-emerald-900 py-3 text-sm text-white hover:bg-emerald-800 hover:text-white"
+              />
+              {/* Static button for now */}
+              <button
+                type="button"
+                className="rounded-full bg-amber-300 py-3 text-sm font-semibold hover:bg-amber-400"
+              >
+                Buy Now
+              </button>
+            </div>
+
+            <ul className="space-y-2 text-sm text-gray-600">
+              {["Fresh products", "Safe and hygienic handling", "Easy return policy"].map((text) => (
+                <li key={text} className="flex items-center gap-2">
+                  <CircleCheck className="size-4" /> {text}
+                </li>
+              ))}
+            </ul>
+
+            <div className="space-y-2">
+              <p className="text-sm font-semibold">Secure checkout with</p>
+              <div className="flex flex-wrap gap-2">
+                {["G Pay", "Mastercard", "Apple Pay", "Amex", "VISA"].map((name) => (
+                  <span key={name} className="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700">
+                    {name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
