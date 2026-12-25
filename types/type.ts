@@ -24,3 +24,37 @@ export interface GetAllProductsResponse {
   products: IProduct[]
   pagination: ProductPagination
 }
+
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "ready_for_delivery"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled"
+
+export type PaymentStatus = "paid" | "unpaid"
+
+export interface OrderProduct {
+  productId: string
+  productName: string
+  productImage: string
+  storeName: string
+  price: number
+  quantity: number
+}
+
+export interface IOrder {
+  _id: string
+  userId: string
+  customerName: string
+  contactNumber: string
+  deliveryAddress: string
+  products: OrderProduct[]
+  totalQuantity: number
+  totalPrice: number
+  paymentStatus: PaymentStatus
+  orderStatus: OrderStatus
+  createdAt: Date | string
+}

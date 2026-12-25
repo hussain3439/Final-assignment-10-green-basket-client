@@ -263,7 +263,7 @@ export function DashboardSidebar() {
             <SidebarMenuButton size="lg" className="h-auto py-2">
               <Avatar className="h-9 w-9">
                 <AvatarImage
-                  src={user?.image || ""}
+                  src={user?.image || undefined}
                   alt={user?.name || "User"}
                 />
                 <AvatarFallback>

@@ -1,0 +1,121 @@
+"use client"
+
+import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
+import { IOrder } from "@/types/type"
+import UpdateOrderStatus from "@/components/manager/UpdateOrderStatus"
+
+interface OrderManagerTableProps {
+  orders: IOrder[]
+}
+
+export default function OrderManagerTable({ orders }: OrderManagerTableProps) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[12%]">
+                Order #
+              </th>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[25%]">
+                Customer Name
+              </th>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[20%]">
+                Order Date
+              </th>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[15%]">
+                Total Amount
+              </th>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[14%]">
+                Payment Status
+              </th>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[14%]">
+                Order Status
+              </th>
+              <th className="px-4 py-3 font-semibold text-gray-700 w-[12%]">
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {orders.map((order: IOrder) => {
+              const orderNumber = order._id
+                ? String(order._id).slice(-6).toUpperCase()
+                : "N/A"
+              const orderDate = new Date(order.createdAt).toLocaleDateString(
+                "en-US",
+                {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                },
+              )
+              const totalAmount = order.totalPrice
+                ? order.totalPrice.toFixed(2)
+                : "0.00"
+              const paymentStatus = order.paymentStatus || "unpaid"
+              const orderStatus = order.orderStatus || "pending"
+
+              return (
+                <tr
+                  key={order._id}
+                  className="hover:bg-gray-50 transition-colors"
+                >
+                  <td className="px-4 py-3 font-medium text-gray-900">
+                    #{orderNumber}
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">
+                    {order.customerName}
+                  </td>
+                  <td className="px-4 py-3 text-gray-700">
+                    {orderDate}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-gray-900">
+                    ৳{totalAmount}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge
+                      variant="outline"
+                      className={
+                        paymentStatus === "paid"
+                          ? "bg-green-100 text-green-700 border-green-200/50"
+                          : "bg-orange-100 text-orange-700 border-orange-200/50"
+                    }
+                    >
+                      {paymentStatus.charAt(0).toUpperCase() +
+                        paymentStatus.slice(1)}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge
+                      variant="outline"
+                      className={
+                        orderStatus === "pending"
+                          ? "bg-yellow-100 text-yellow-700 border-yellow-200/50"
+                          : orderStatus === "processing"
+                            ? "bg-blue-100 text-blue-700 border-blue-200/50"
+                            : orderStatus === "delivered"
+                              ? "bg-green-100 text-green-700 border-green-200/50"
+                              : orderStatus === "cancelled"
+                                ? "bg-red-100 text-red-700 border-red-200/50"
+                                : "bg-gray-100 text-gray-700"
+                    }
+                    >
+                      {orderStatus.charAt(0).toUpperCase() +
+                        orderStatus.slice(1)}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <UpdateOrderStatus order={order} />
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

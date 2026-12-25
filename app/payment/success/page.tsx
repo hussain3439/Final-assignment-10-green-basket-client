@@ -1,15 +1,16 @@
-
 "use client"
 
-import { useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
-import { verifyCheckoutSessionAction } from "@/lib/actions/payment"
-import { CheckCircle, XCircle, Loader2 } from "lucide-react"
+import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { CheckCircle2, XCircle, Loader2, LayoutDashboard, Home } from "lucide-react"
 
-export default function PaymentSuccessPage() {
-  const searchParams = useSearchParams()
-  const sessionId = searchParams.get("session_id")
+import { verifyCheckoutSessionAction } from "@/lib/actions/payment"
+import { buttonVariants } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+
+function PaymentResult() {
+  const sessionId = useSearchParams().get("session_id")
 
   const [loading, setLoading] = useState(true)
   const [success, setSuccess] = useState(false)
@@ -25,54 +26,67 @@ export default function PaymentSuccessPage() {
 
       const result = await verifyCheckoutSessionAction(sessionId)
 
-      if (result.success) {
-        setSuccess(true)
-        setMessage("Your payment was successful!")
-      } else {
-        setMessage(result.message || "Payment verification failed")
-      }
-
+      setSuccess(result.success)
+      setMessage(result.message || "Payment verification failed")
       setLoading(false)
     }
 
     verifyPayment()
   }, [sessionId])
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <Loader2 className="h-12 w-12 animate-spin text-green-600" />
-        <p className="text-lg font-medium">
-          Verifying your payment...
-        </p>
-      </div>
-    )
-  }
+  if (loading) return <Loading />
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border bg-white p-8 text-center shadow-lg">
-        {success ? (
-          <CheckCircle className="mx-auto mb-4 h-16 w-16 text-green-600" />
-        ) : (
-          <XCircle className="mx-auto mb-4 h-16 w-16 text-red-500" />
-        )}
-
-        <h1 className="mb-3 text-2xl font-bold">
+    <Card className="w-full max-w-md text-center shadow-xl">
+      <CardHeader className="justify-items-center gap-3">
+        <div className={`rounded-full p-4 ${success ? "bg-green-500/10" : "bg-red-500/10"}`}>
+          {success ? (
+            <CheckCircle2 className="size-14 text-green-600" />
+          ) : (
+            <XCircle className="size-14 text-red-500" />
+          )}
+        </div>
+        <CardTitle className="text-2xl font-bold">
           {success ? "Payment Successful!" : "Payment Failed"}
-        </h1>
+        </CardTitle>
+        <CardDescription className="text-base">{message}</CardDescription>
+      </CardHeader>
 
-        <p className="mb-6 text-gray-600">
-          {message}
-        </p>
+      <CardContent className="text-sm text-muted-foreground">
+        {success
+          ? "Thank you for your order. You can track it from your dashboard."
+          : "Please check your order from the dashboard."}
+      </CardContent>
 
-        <Link
-          href="/"
-          className="inline-block rounded-xl bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700"
-        >
+      <CardFooter className="flex-col gap-3 sm:flex-row">
+        <Link href="/dashboard/customer" className={buttonVariants({ className: "w-full sm:flex-1" })}>
+          <LayoutDashboard className="size-4" />
+          Go to Dashboard
+        </Link>
+        <Link href="/" className={buttonVariants({ variant: "outline", className: "w-full sm:flex-1" })}>
+          <Home className="size-4" />
           Back to Home
         </Link>
-      </div>
+      </CardFooter>
+    </Card>
+  )
+}
+
+function Loading() {
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <Loader2 className="size-12 animate-spin text-green-600" />
+      <p className="text-lg font-medium">Verifying your payment...</p>
     </div>
+  )
+}
+
+export default function PaymentSuccessPage() {
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+      <Suspense fallback={<Loading />}>
+        <PaymentResult />
+      </Suspense>
+    </main>
   )
 }
